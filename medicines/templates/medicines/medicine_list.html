@@ -1,0 +1,57 @@
+{% extends 'medicines/base.html' %}
+{% block title %}All Medicines{% endblock %}
+{% block content %}
+<div class="table-container">
+  <div class="table-header">
+    <h3>💊 All Medicines ({{ medicines.count }})</h3>
+    <div style="display:flex;gap:10px;">
+      <form method="GET">
+        <input class="search-bar" type="text" name="search"
+               placeholder="🔍 Search medicine..." value="{{ query }}">
+      </form>
+      <a href="{% url 'add_medicine' %}" class="btn btn-primary">➕ Add</a>
+    </div>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>#</th><th>Name</th><th>Category</th><th>Qty</th>
+        <th>Price</th><th>Supplier</th><th>Expiry</th>
+        <th>Days Left</th><th>Status</th><th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for med in medicines %}
+      <tr>
+        <td>{{ forloop.counter }}</td>
+        <td><strong>{{ med.name }}</strong></td>
+        <td><span class="badge badge-category">{{ med.get_category_display }}</span></td>
+        <td>{{ med.quantity }}</td>
+        <td>{{ med.price }}</td>
+        <td>{{ med.supplier }}</td>
+        <td>{{ med.expiry_date }}</td>
+        <td>{{ med.days_until_expiry }} days</td>
+        <td>
+          {% if med.status == 'expired' %}
+            <span class="badge badge-danger">🚫 Expired</span>
+          {% elif med.status == 'expiring_soon' %}
+            <span class="badge badge-warning">⚠️ Soon</span>
+          {% else %}
+            <span class="badge badge-good">✅ Good</span>
+          {% endif %}
+        </td>
+        <td style="display:flex;gap:5px;">
+          <a href="{% url 'edit_medicine' med.pk %}" class="btn btn-warning">✏️</a>
+          <a href="{% url 'delete_medicine' med.pk %}" class="btn btn-danger"
+             onclick="return confirm('Delete {{ med.name }}?')">🗑️</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="10" style="text-align:center;padding:30px;color:#999;">
+        No medicines found.
+      </td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
